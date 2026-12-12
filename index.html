@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quick Reports & Official Portal Links</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#eef3f0;--card:#fff;--ink:#0f172a;--mute:#475569;--line:#dbe3df;--head:#0b5d33;--top:#0f8a7a;--pill:#e5ecea}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1612;--card:#162019;--ink:#eaf2ee;--mute:#9db0a6;--line:#2a3a31;--head:#0a3d23;--top:#14b8a6;--pill:#24342b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,"Noto Sans Telugu",sans-serif}
+.bar{background:var(--head);color:#fff;padding:12px 16px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar-t{display:flex;flex-direction:column;gap:6px;font-size:.95rem}
+.gp{align-self:flex-start;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:4px 10px;font:inherit;font-size:.85rem;cursor:pointer}
+.menu{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:10px;font-size:1.4rem;line-height:1;padding:8px 12px;cursor:pointer}
+.notes{max-width:640px;margin:10px auto 0;padding:14px 18px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.notes[hidden]{display:none}
+.notes h3{margin:0 0 8px;font-size:1rem}
+.notes dt{font-weight:700;margin-top:10px}
+.notes dd{margin:2px 0 0;color:var(--mute);font-size:.92rem}
+.panel{max-width:640px;margin:14px auto;padding:22px 18px 26px;background:var(--card);border-radius:22px;border-top:5px solid var(--top);box-shadow:0 1px 6px rgba(0,0,0,.08)}
+.panel h1{font-size:1.05rem;letter-spacing:.02em;margin:6px 0 18px;text-transform:uppercase;display:flex;gap:10px;align-items:center}
+.search{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:0 14px;background:var(--card)}
+.search input{flex:1;border:0;outline:0;background:transparent;color:var(--ink);font-size:1rem;padding:14px 0;min-width:0}
+.search:focus-within{outline:2px solid var(--top)}
+h2{font-size:.95rem;color:var(--mute);margin:24px 0 10px;text-transform:uppercase;letter-spacing:.03em}
+h2 span{background:var(--pill);border-radius:99px;padding:2px 10px;margin-left:8px;font-size:.8rem}
+.item{display:flex;align-items:center;gap:10px;width:fit-content;max-width:100%;margin:0 0 12px;padding:11px 14px;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:600;font-size:1rem;cursor:pointer;font-family:inherit;text-align:left}
+.item .arr{color:var(--c);font-weight:700}
+.item:hover,.item:focus-visible{outline:2px solid var(--c)}
+.item.hl{border-color:var(--c)}
+.works{display:flex;flex-direction:column;gap:10px}
+.work{width:100%;text-align:left;font:inherit;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--top);border-radius:10px;padding:10px 12px;cursor:pointer}
+.work b{display:block;word-break:break-all;font-size:.92rem}
+.work span{color:var(--mute);font-size:.85rem}
+#msg{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;font-size:.9rem;display:none;max-width:90%}
+#none{display:none;color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="bar-t"><div>Raju Thanda · Garla · Mahabubabad · Telangana</div>
+  <button id="gp" class="gp" type="button" title="Tap to copy">GP Code: <b>3632009018</b></button></div>
+  <button id="menu" class="menu" type="button" aria-label="Notes" aria-expanded="false">☰</button>
+</div>
+<aside id="notes" class="notes" hidden>
+  <h3>Notes: Work type codes</h3>
+  <dl>
+    <dt>IC / IA · Individual Assets</dt><dd>PMAY-G houses, IHHL toilets, cattle sheds, and farm ponds for SC/ST/BPL families.</dd>
+    <dt>RC / CD · Rural Connectivity</dt><dd>Gravel roads, culverts, drains, and cross-drainage structures connecting village hamlets.</dd>
+    <dt>WC / WH · Water Conservation</dt><dd>Check dams, percolation tanks, canal desilting, and groundwater recharge shafts.</dd>
+    <dt>LD / PG · Land Development</dt><dd>Land leveling, plantation, agro-forestry, and play grounds for rural schools.</dd>
+  </dl>
+  <h3 style="margin-top:16px">Work IDs</h3>
+  <div class="works" data-works></div>
+</aside>
+<main class="panel">
+  <h1><span>📊</span><span>Quick Reports &amp; Official Portal Links</span></h1>
+  <label class="search"><span>🔍</span><input id="q" type="search" placeholder="Search quick links… (e.g. FTO, R6, login)" aria-label="Search quick links"></label>
+  <div id="list"></div>
+  <p id="none">No link found.</p>
+</main>
+<section class="panel" aria-label="Work IDs">
+  <h1><span>📝</span><span>Work IDs</span></h1>
+  <div class="works" data-works></div>
+</section>
+<div id="msg" role="status"></div>
+
+<script>
+// ===== Put each link in url: "" =====  (empty url = link not added yet)
+const GROUPS = [
+  { title: "Reports & Portals", items: [
+    { icon: "📋", name: "NMMS Daily Attendance", url: "https://vbgramgrep.dord.gov.in/vbgramg/NMMS_DailyAttendance.aspx?payload=IzziLNAymJchlcnPPacnsdQoI-ngHemmVBANi0W1zLOIojjaqznheXKmUrJz5koid96Il_lQ5mXgyt7BarQWJIoGc63C1lqjyk8OS8WvNlw", c: "#0891b2" },
+    { icon: "📋", name: "NMMS Daily Attendance Block Link", url: "https://vbgramgrep.dord.gov.in/vbgramg/NMMS_DailyAttendance.aspx?payload=leQC27vB2EHdOx-K41wXbINe2kxR1NgX5Or6tIGKGp1YQEkm-I8tFsrOfEOp5iYXgo5DyI0HzXLMDH0mxvHszQ-xG866US4-0_K32o8lvWCmNcql2jTmuVL4KGGG2qzS4kIltE6ZDrebxaIzX_YZwRiUwnOkVpskdH_PnSve0g0_iS4f03YmSpAYkfVjzzwBuZZuMfCUtfW8OGPXT3cxqrtARr63I3SosGAcHD45gvM3zBqeDOlI1UDCeTg_Z7DlJRqYCgc0vsgZlxHo2V9QFmSt0tN6GTCaBTC-U7FghpQc62MgKA8H5kfx4uqcRt-AbHQld5KkS7ZQtXNdsXh4D4gJAZmnAaWmUjT5vBUKmTg", c: "#0284c7" },
+    { icon: "📈", name: "MIS Report", url: "https://vbgramgrep.dord.gov.in/VBGRAMG/MISreport.aspx", c: "#16a34a" },
+    { icon: "🔍", name: "Work / Beneficiary Search", url: "https://vbgramgrep.dord.gov.in/vbgramg/homesearch.htm", c: "#7c3aed" },
+    { icon: "📂", name: "e-Work File", url: "https://vbgramgrep.dord.gov.in/vbgramg/specific_work_search_rpt.aspx?payload=HDNSt0V1yxcxzwPuiLlhBivlkG3MYb2IY_fRjkKG1ZF4eTCfcCG74B2Nwbaalss5BMXRCzLQEymyHPFhZGZEEVgkEYtEvNgvx_MNku680geE1uQv3XhyTxeRq2UF1F90LWfS7hB_VmrFaIzH-7sDK43HpsG3V-Yud_OIP-hRIY0jPwIjeneokyaz5zedRWGE", c: "#4f46e5" },
+    { icon: "⏱️", name: "R14.3 Delay Monitoring", url: "https://vbgramgrep.dord.gov.in/vbgramg/no_of_mrs_report.aspx?payload=S7xErXQU-V52v9QsXSDNNtkavDIUnWB68sHcLzignwDA8lRsicDR3xKNUAEXy05K-AGg9mmfU2VR0gmnYHnp9-9_ey4pDLEHpIXHjBT6LAPOAxMnwwTubvqFVvln8z4vdoGSdtgf8c65Af1fTBcclGGJwAiplQAR-ANv-dRW5GR4OM_yPHmeqQhmz9sedMMM", c: "#c2410c" },
+    { icon: "🛰️", name: "BhuGRAM Phase II", url: "https://vbgramgrep.dord.gov.in/vbgramg/Status_Geomgnrega_Phase_II_Frame.aspx?payload=kEN7lRwPAJ0tJU5QGbGkS2QAGphlewnQSnDL_sWCkdPmfxk5JbbXqsbjg_KJRkb6wiUn6OFY1CctCUZubhFYWIKU5R50kFRyNZOpUTDYFdVxgAq960Ai23nvVHrXLXtgkR1CjUwmj0qrFg2Bjid83izlpm8TyUjMNS-qQevPlwABaIeEtW5l58anMNBRarxm", c: "#4d7c0f", hl: true },
+    { icon: "🧾", name: "MusterRoll View", url: "https://vbgramgrep.dord.gov.in/VBGRAMG/citizen_html/mustlogin.aspx?payload=oK9wHemi1f_FBxs_KeJACNPpA0PYcmXA7p38tm7xSqqPnFp-YvnhrJBC5-_1Lfb2vgBNLunZp6awwEJMjMZyChNxATGNzt3bQynHMLzvPnw", c: "#0d9488" },
+    { icon: "🧾", name: "E-MusterRoll & Wagelist", url: "https://vbgramgrep.dord.gov.in/VBGRAMG/state_html/emuster_wagelist_rpt.aspx?payload=pbD0xs2qJM6lib5FqseD25yQccjpDi-R_mRx2W3VdopLLTgyGRBbaRVheKJH07Gv7aIVtcQ2iAIGaqZDoXL7LZKHHsj1UZDO7Ez1ye_s8n3hbajtaFuPa7Cib1dVmploCRbo0Io_CXhqoYvK8ZcOhO7-qMP3nr-1j6G2f0PoMz-ELAiAp1HBdy4B-M_N9STf", c: "#0e7490" },
+    { icon: "📊", name: "Dynamic Work Details", url: "https://vbgramgrep.dord.gov.in/VBGRAMG/dynamic_work_details.aspx?payload=YRFSUkwUGhVrDxrOgg2a_5HBKi_yHtacgb4ypR74cAuzIkmqskM1-908JYP9f2-s2Homkk7PKxj6_YTQ869L4LaYSENimJynPtAUf3OepqYhN6PaGWs3R0R6A3jDb3NGM0EiNFbVKFNIBnmA3JakbEbFV13bzvWsviRekfgmauyvHRNdcZodg5CbOkEgiSPS", c: "#7c3aed" },
+    { icon: "💳", name: "FTO Status", url: "https://vbgramgrep.dord.gov.in/VBGRAMG/FTO/FTOReport.aspx?payload=wWVDfSRv9yXLITsxC4Gy0EMypSqrMcWUge8mfyKfBPTpX0is9KVj5Gxj9zUobhcu72qFeAER3aH87y_BC7UtOJyW_iRz_OqeOzGCehCSW6XjgbI8Eb5YZL6AUc_YCnLg6ABtZ3qcqMQMfBCN2TLZc-2tzCVJhw3ErF8NW6ddVfG_OSHfKQUIsafal7GZj6Gm", c: "#be123c" },
+    { icon: "📅", name: "Daily Status (e-Muster)", url: "https://vbgramgrep.dord.gov.in/VBGRAMG/dpc_sms_new.aspx?payload=VYLGiem6nEIblTrDGi7fQsEHb6P-VdBDL7X63KQqEOL-dqDPiUyZ79bi8QPckTnJSTsLATkPPQAU17NKr3WMbEDQolsM3e_7h5lUzS6bG3cD2DXvxZFj60kaF_gFDjwO1SpztdUt7K8XzXVbKJV3ksjIpTTIlZX70qk7n-IHXSl2_INx_VCkPa3PajlAdWFHPKMW_O_CIZic53A2sUkzWQ", c: "#15803d" },
+    { icon: "🏘️", name: "Grama Panchayat Reports", url: "https://vbgramgrep.dord.gov.in/VBGRAMG/IndexFrame.aspx?lflag=eng&District_Code=3632&district_name=MAHABUBABAD&state_name=TELANGANA&state_Code=36&block_name=GARLA&block_code=3632009&fin_year=2026-2027&check=1&Panchayat_name=RAJU+THANDA&Panchayat_Code=3632009018", c: "#0f766e" },
+    { icon: "🛠️", name: "VBGRAMG (NREGA) Work Search Tool", url: "https://www.panchayatsetu.in/vbgramg-work-search", c: "#6d28d9" },
+    { icon: "📒", name: "Work Register Detail", url: "https://www.panchayatsetu.in/vbgramg-work-search", c: "#b45309" },
+    { icon: "👨‍👩‍👧", name: "Job Card List and Employment Register", url: "https://www.panchayatsetu.in/vbgramg-job-card-list", c: "#0369a1" },
+    { icon: "🪪", name: "Check e-KYC Status", url: "https://jobcardlist.app/ekyc-status/", c: "#047857" },
+    { icon: "🏛️", name: "Gram Panchayat Wise VB-G RAM G Job Cards", url: "https://jobcardlist.app/telangana/", c: "#9333ea" },
+    { icon: "🔎", name: "Job Card Search", url: "https://jobcardlist.app/job-card-passbook/", c: "#e11d48" },
+    { icon: "🗃️", name: "Mnregaweb2.dord.gov.in", url: "https://mnregaweb2.dord.gov.in/netnrega/homestciti.aspx?state_code=36&state_name=TELANGANA&%3FFin_Year=2022-2023&lflag=eng&labels=labels", c: "#0369a1" },
+    { icon: "🧊", name: "Skilled Semi-Skilled Worker's Frozen Status", url: "https://vbgramgrep.dord.gov.in/VBGRAMG/state_html/skillwrker_efms.aspx?payload=qXiwO3byazJxaW8DWIFmVrafj4NNenk3JhI2MIhoz_Jt88wtg2-i59R3XOw_rYc4q6mgkTcrc289TyH-44CQ_i1rN3AdifclQE9hvIE6ZDzDUhZR43Yc_pVPzmqGIIXjHDbDqRaXYKAw0VWq5YS7HJ-sfJ7OHMzMV2SL3WF9ZxsorncKAA_z5Z6PsaSwFQh1", c: "#7c3aed" },
+    { icon: "💵", name: "Financial Statement & Expenditure", url: "https://vbgramgrep.dord.gov.in/VBGRAMG/Citizen_html/fundstreportMtemp.aspx?payload=kob2CNoM3NG9xxLFQpMWfiIA20-kpgwRbR9Oyalw4r0SsCu-fwtlKd3erQFKdd3X40KMk_mZPedcnVrkJqWpDPN2xQ-GLEnoJHyvsInSm-62Kqt4VaIs8WztA2tLjcV858yORrzcLtjKY0myK5Nh12cpYfG3hWuzlP5mw9wuIxpgNvvAQQye3sCZv9G8-x8Ueb6-lWVSOuapBZ04wHhGXw", c: "#c2410c" }
+  ]},
+  { title: "Logins & Signing", items: [
+    { icon: "🌐", name: "VBGRAMG Home Page", url: "https://vbgramg.dord.gov.in/vbgramg/home.aspx", c: "#0f172a" }
+  ]}
+];
+
+const list = document.getElementById("list"), none = document.getElementById("none"), msg = document.getElementById("msg");
+let timer;
+function toast(t){ msg.textContent = t; msg.style.display = "block"; clearTimeout(timer); timer = setTimeout(()=>msg.style.display="none", 2200); }
+function copyText(t, ok){
+  const done = () => toast(ok || "Copied");
+  const fallback = () => {
+    const a = document.createElement("textarea"); a.value = t; a.setAttribute("readonly", "");
+    a.style.cssText = "position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(a);
+    a.focus(); a.select(); a.setSelectionRange(0, t.length);
+    let r = false; try { r = document.execCommand("copy"); } catch(e) {}
+    document.body.removeChild(a); r ? done() : toast(t);
+  };
+  if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(t).then(done, fallback); } else { fallback(); }
+}
+function render(term){
+  const t = term.trim().toLowerCase(); list.innerHTML = ""; let shown = 0;
+  GROUPS.forEach(g => {
+    const items = g.items.filter(i => i.name.toLowerCase().includes(t));
+    if(!items.length) return; shown += items.length;
+    const h = document.createElement("h2");
+    h.innerHTML = g.title + "<span>" + items.length + "</span>"; list.appendChild(h);
+    items.forEach(i => {
+      const el = document.createElement(i.url ? "a" : "button");
+      el.className = "item" + (i.hl ? " hl" : ""); el.style.setProperty("--c", i.c);
+      if(i.url){ el.href = i.url; el.target = "_blank"; el.rel = "noopener noreferrer"; }
+      else { el.type = "button"; el.onclick = () => toast("Link inka add cheyaledu"); }
+      el.innerHTML = "<span></span><span></span><span class='arr'>↗</span>";
+      el.children[0].textContent = i.icon; el.children[1].textContent = i.name;
+      list.appendChild(el);
+    });
+  });
+  none.style.display = shown ? "none" : "block";
+}
+document.getElementById("gp").onclick = () => copyText("3632009018", "GP Code copied");
+const menu = document.getElementById("menu"), notes = document.getElementById("notes");
+menu.onclick = () => { notes.hidden = !notes.hidden; menu.setAttribute("aria-expanded", String(!notes.hidden)); };
+const WORKS = [
+  { id: "3632009018/DP/7231283571", note: "Raising of Common nuresy 2025 2026 RARUTHANDA" },
+  { id: "3632009018/DP/7231294854", note: "tank band plantation nadaram kunta raju thanda" },
+  { id: "3632009018/WC/VB/7231136771", note: "SMC TRENCHES AT GERESH KUMAR JAIN" },
+  { id: "3632009018/WH/7050145418", note: "Renovation of traditional water bodies Nanduram kunta Raju Thanda Gp" }
+];
+document.querySelectorAll("[data-works]").forEach(box => WORKS.forEach(w => {
+  const b = document.createElement("button"); b.type = "button"; b.className = "work";
+  const id = document.createElement("b"); id.textContent = w.id;
+  const n = document.createElement("span"); n.textContent = w.note;
+  b.append(id, n);
+  b.onclick = () => copyText(w.id, "Work ID copied");
+  box.appendChild(b);
+}));
+document.getElementById("q").addEventListener("input", e => render(e.target.value));
+render("");
+</script>
+</body>
+</html>
